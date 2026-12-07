@@ -39,7 +39,7 @@ int main(int argc, char *argv[]) {
     return 0;
   }
   if (args.size() > PswParam::Count + 2) {
-    std::cout << std::format("Arguments is too much (max: {})\n", PswParam::Count + 1);
+    std::cout << std::format("Too many arguments (max: {})\n", PswParam::Count + 1);
     return 1;
   }
   auto numPsw = parseOrLog(1, args[1]);
