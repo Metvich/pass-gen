@@ -4,7 +4,6 @@
 #include <cstddef>
 #include <format>
 #include <iostream>
-#include <limits>
 #include <optional>
 #include <string_view>
 
@@ -33,8 +32,10 @@ int main(int argc, char *argv[]) {
 
   std::span<char *> args(argv, static_cast<size_t>(argc));
   if (args.size() == 1) {
-    std::cout << "pass-gen {Num psw} {Len} {Num spec} {Num num} {Num upLet} {Num downLet}\n"
-              << "{Len} {Num spec} {Num num} {Num upLet} {Num downLet} - optionally\n";
+    std::cout << "\npass-gen {Num psw} {Len} {Num spec} {Num num} {Num upLet} {Num downLet}\n"
+              << "optionally ------> {Len} {Num spec} {Num num} {Num upLet} {Num downLet}\n\n"
+              << "if (Len > sum of params)          => distributed among non-zero types\n"
+              << "if (Len < sum of params || all 0) => re-generating\n\n";
     return 0;
   }
   if (args.size() > PswParam::Count + 2) {
@@ -45,7 +46,7 @@ int main(int argc, char *argv[]) {
   if (!numPsw)
     return 1;
 
-  PswConfig cfg = {0, std::numeric_limits<size_t>::max(), 0, 0, 0};
+  PswConfig cfg = {0, 0, 0, 0, 0};
   for (size_t i = 2; i < args.size(); i++) {
     auto res = parseOrLog(i, args[i]);
     if (!res)
@@ -57,6 +58,7 @@ int main(int argc, char *argv[]) {
 
   for (size_t i = 0; i < *numPsw; i++)
     std::cout << genPass(cfg) << '\n';
+  std::cout << '\n';
 
   return 0;
 }

@@ -26,8 +26,11 @@ void normalizePswConfig(PswConfig &cfg) {
   // 1) Сумма параметров без длины больше длины
   // 2) Сумма параметров без длины меньше длины
   // 3) Ввод корректный
-  if (invalid_sum || (sum == 0 && !invalid_sum)) {
-    std::cout << "Warning: Len < numSpec + numNum + numUp + numDown. Re-generating...\n";
+  if (invalid_sum || sum == 0) {
+    if (invalid_sum)
+      std::cout << "\nWarning: Len < numSpec + numNum + numUp + numDown. Re-generating...\n";
+    else
+      std::cout << "\nWarning: Spec 0, Num 0, UpLet 0, DownLet 0. Re-generating...\n";
 
     // Создаём массив, который заполнится числами от 0 до длины-1, т. е. индексами символов
     std::vector<size_t> range(cfg[Len] - 1);
@@ -77,7 +80,7 @@ void normalizePswConfig(PswConfig &cfg) {
         cfg[active_index[i]] += pos[i];
     }
   }
-  std::cout << std::format("Len {}, Spec {}, Num {}, UpLet {}, DownLet {}\n",
+  std::cout << std::format("Len {}, Spec {}, Num {}, UpLet {}, DownLet {}\n\n",
       cfg[Len],
       cfg[SpecSmb],
       cfg[NumSmb],
