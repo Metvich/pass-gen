@@ -53,6 +53,8 @@ int main(int argc, char *argv[]) {
     cfg[i - 2] = *res;
   }
 
+  normalizePswConfig(cfg);
+
   for (size_t i = 0; i < *numPsw; i++)
     std::cout << genPass(cfg) << '\n';
 
