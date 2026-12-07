@@ -5,11 +5,14 @@
 #include <format>
 #include <iostream>
 
-CfgPsw::CfgPsw(size_t len, size_t numSpecSmb, size_t numNum, size_t numUpLet) {
+CfgPsw::CfgPsw(size_t len, size_t numSpecSmb, size_t numNum, size_t numUpLet, size_t numDownLet) {
   this->length = len < 4 ? 16 : len;
-  if (numSpecSmb > this->length || numNum > this->length - numSpecSmb ||
-      numUpLet > this->length - numSpecSmb - numNum) {
-    std::cout << "Len < numSpec + numNum + numUp\n";
+  const bool invalid_sum = numSpecSmb > this->length || numNum > this->length - numSpecSmb ||
+      numUpLet > this->length - numSpecSmb - numNum ||
+      numDownLet > this->length - numSpecSmb - numNum - numUpLet;
+
+  if (invalid_sum) {
+    std::cout << "Len < numSpec + numNum + numUp + numDown\n";
 
     std::array<size_t, 3> pos = {};
     pos.front() = myRand(0, this->length - 2);
@@ -30,8 +33,12 @@ CfgPsw::CfgPsw(size_t len, size_t numSpecSmb, size_t numNum, size_t numUpLet) {
     this->numNum = numNum;
     this->numUpLet = numUpLet;
   }
-  std::cout << std::format("Len {}, Spec {}, Num {}, UpLet {}\n", this->length,
-                           this->numSpecSmb, this->numNum, this->numUpLet);
+  std::cout << std::format("Len {}, Spec {}, Num {}, UpLet {}, DownLet {}\n",
+      this->length,
+      this->numSpecSmb,
+      this->numNum,
+      this->numUpLet,
+      this->length - (this->numSpecSmb + this->numNum + this->numUpLet));
 }
 
 std::string genPass(const CfgPsw &cfg) {

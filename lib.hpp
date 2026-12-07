@@ -8,7 +8,7 @@ struct CfgPsw {
   size_t numNum;
   size_t numUpLet;
 
-  CfgPsw(size_t len, size_t numSpecSmb, size_t numNum, size_t numUpLet);
+  CfgPsw(size_t len, size_t numSpecSmb, size_t numNum, size_t numUpLet, size_t numDownLet);
   CfgPsw() = delete;
   CfgPsw(const CfgPsw &) = delete;
   CfgPsw(CfgPsw &&) = delete;
