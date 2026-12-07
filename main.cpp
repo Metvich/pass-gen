@@ -30,27 +30,29 @@ auto parseOrLog(int index, const char *arg) {
 }
 
 int main(int argc, char *argv[]) {
-  if (argc == 1) {
-    std::cout << "pass-gen {Num psw} {Len} {Num spec} {Num num} {Num upLet}\n{Len} {Num spec} {Num num} {Num upLet} - optionally\n";
+
+  std::span<char *> args(argv, static_cast<size_t>(argc));
+  if (args.size() == 1) {
+    std::cout << "pass-gen {Num psw} {Len} {Num spec} {Num num} {Num upLet} {Num downLet}\n"
+              << "{Len} {Num spec} {Num num} {Num upLet} {Num downLet} - optionally\n";
     return 0;
   }
-  if (argc > 6) {
-    std::cout << "Arguments is too much (max: 5)\n";
+  if (args.size() > PswParam::Count + 2) {
+    std::cout << std::format("Arguments is too much (max: {})\n", PswParam::Count + 1);
     return 1;
   }
-  auto numPsw = parseOrLog(1, argv[1]);
+  auto numPsw = parseOrLog(1, args[1]);
   if (!numPsw)
     return 1;
 
-  std::array<size_t, 4> args = {0, std::numeric_limits<size_t>::max(), 0, 0};
-  for (int i = 2; i < argc; i++) {
-    auto res = parseOrLog(i, argv[i]);
+  PswConfig cfg = {0, std::numeric_limits<size_t>::max(), 0, 0, 0};
+  for (size_t i = 2; i < args.size(); i++) {
+    auto res = parseOrLog(i, args[i]);
     if (!res)
       return 1;
-    args[i - 2] = *res;
+    cfg[i - 2] = *res;
   }
 
-  CfgPsw cfg(args[0], args[1], args[2], args[3]);
   for (size_t i = 0; i < *numPsw; i++)
     std::cout << genPass(cfg) << '\n';
 

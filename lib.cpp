@@ -4,51 +4,75 @@
 #include <array>
 #include <format>
 #include <iostream>
+#include <numeric>
+#include <ranges>
+#include <vector>
 
-CfgPsw::CfgPsw(size_t len, size_t numSpecSmb, size_t numNum, size_t numUpLet) {
-  this->length = len < 4 ? 16 : len;
-  if (numSpecSmb > this->length || numNum > this->length - numSpecSmb ||
-      numUpLet > this->length - numSpecSmb - numNum) {
-    std::cout << "Len < numSpec + numNum + numUp\n";
+void normalizePswConfig(PswConfig &cfg) {
+  if (cfg[Len] < 4)
+    cfg[Len] = 16;
 
-    std::array<size_t, 3> pos = {};
-    pos.front() = myRand(0, this->length - 2);
-    for (auto it = pos.begin() + 1; it != pos.end();) {
-      *it = myRand(0, this->length - 2);
-      auto it2 = std::find(pos.begin(), it, *it);
-      if (it2 == it)
-        ++it;
+  const size_t sum = cfg[SpecSmb] + cfg[NumSmb] + cfg[UpLetSmb] + cfg[DownLetSmb];
+
+  if (sum > cfg[Len] || sum == 0) {
+    std::cout << "Warning: Len < numSpec + numNum + numUp + numDown. Re-generating...\n";
+
+    std::vector<size_t> range(cfg[Len] - 1);
+    std::ranges::iota(range, 0);
+
+    std::array<size_t, PswParam::Count - 2> pos;
+    std::ranges::sample(range, pos.begin(), 3, getRandEngine());
+    std::ranges::sort(pos);
+
+    cfg[SpecSmb] = pos[0] + 1;
+    cfg[NumSmb] = pos[1] - pos[0];
+    cfg[UpLetSmb] = pos[2] - pos[1];
+    cfg[DownLetSmb] = cfg[Len] - pos[2] - 1;
+  } else if (sum < cfg[Len]) {
+    size_t space = cfg[Len] - sum;
+
+    std::array<size_t, PswParam::Count - 1> active_index;
+    size_t active_count = 0;
+    for (size_t i = 1; i <= PswParam::Count - 1; i++) {
+      if (cfg[i] != 0)
+        active_index[active_count++] = i;
     }
-    std::sort(pos.begin(), pos.end());
 
-    this->numSpecSmb = pos[0] + 1;
-    this->numNum = pos[1] - pos[0];
-    this->numUpLet = pos[2] - pos[1];
+    if (active_count == 1) {
+      cfg[active_index[0]] += space;
+    } else {
+      size_t cuts = active_count - 1;
+      std::array<size_t, PswParam::Count - 1> pos = {};
 
-  } else {
-    this->numSpecSmb = numSpecSmb;
-    this->numNum = numNum;
-    this->numUpLet = numUpLet;
+      for (size_t i = 0; i < cuts; i++)
+        pos[i] = myRand(0, space);
+      std::sort(pos.begin(), pos.begin() + cuts);
+
+      pos[cuts] = space - pos[cuts - 1];
+      for (size_t i = cuts - 1; i > 0; --i)
+        pos[i] -= pos[i - 1];
+
+      for (size_t i = 0; i < active_count; ++i)
+        cfg[active_index[i]] += pos[i];
+    }
   }
-  std::cout << std::format("Len {}, Spec {}, Num {}, UpLet {}\n", this->length,
-                           this->numSpecSmb, this->numNum, this->numUpLet);
+  std::cout << std::format("Len {}, Spec {}, Num {}, UpLet {}, DownLet {}\n",
+      cfg[Len],
+      cfg[SpecSmb],
+      cfg[NumSmb],
+      cfg[UpLetSmb],
+      cfg[DownLetSmb]);
 }
 
-std::string genPass(const CfgPsw &cfg) {
-  std::string pass(cfg.length, '\0');
+std::string genPass(const PswConfig &cfg) {
+  std::string pass(cfg[PswParam::Len], '\0');
 
   auto it = pass.begin();
-  std::generate(it, it + cfg.numSpecSmb, randSpecSmb);
-  it += cfg.numSpecSmb;
+  std::generate_n(it, cfg[PswParam::SpecSmb], randSpecSmb);
+  std::generate_n(it, cfg[PswParam::NumSmb], randNum);
+  std::generate_n(it, cfg[PswParam::UpLetSmb], []() { return randLet() + 'A' - 'a'; });
+  std::generate_n(it, cfg[PswParam::DownLetSmb], randLet);
 
-  std::generate(it, it + cfg.numNum, randNum);
-  it += cfg.numNum;
-
-  std::generate(it, it + cfg.numUpLet, []() { return randLet() + 'A' - 'a'; });
-  it += cfg.numUpLet;
-
-  std::generate(it, pass.end(), randLet);
-
-  std::shuffle(pass.begin(), pass.end(), getRandEngine());
+  std::ranges::shuffle(pass, getRandEngine());
   return pass;
 }

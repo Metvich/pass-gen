@@ -2,18 +2,16 @@
 #include <cstddef>
 #include <string>
 
-struct CfgPsw {
-  size_t length;
-  size_t numSpecSmb;
-  size_t numNum;
-  size_t numUpLet;
-
-  CfgPsw(size_t len, size_t numSpecSmb, size_t numNum, size_t numUpLet);
-  CfgPsw() = delete;
-  CfgPsw(const CfgPsw &) = delete;
-  CfgPsw(CfgPsw &&) = delete;
-  CfgPsw &operator=(const CfgPsw &) = delete;
-  CfgPsw &operator=(CfgPsw &&) = delete;
+enum PswParam : size_t {
+  Len = 0,
+  SpecSmb,
+  NumSmb,
+  UpLetSmb,
+  DownLetSmb,
+  Count
 };
+using PswConfig = std::array<size_t, PswParam::Count>;
 
-std::string genPass(const CfgPsw &cfg);
+void normalizePswConfig(PswConfig &cfg);
+
+std::string genPass(const PswConfig &cfg);
