@@ -60,9 +60,9 @@ void normalizePswConfig(PswConfig &cfg) {
       cfg[active_index[0]] += space;
     } else {
       size_t cuts = active_count - 1;                   // Кол-во разрезов свободного места
-      std::array<size_t, PswParam::Count - 1> pos = {}; // Вспомогтельный массив
+      std::array<size_t, PswParam::Count - 1> pos = {}; // Вспомогательный массив
 
-      // Выбираем места разреза свободного места, могут быть в одном месте
+      // Выбираем места разреза свободного места, могут быть в одном индексе
       for (size_t i = 0; i < cuts; i++)
         pos[i] = myRand(0, space);
       std::sort(pos.begin(), pos.begin() + cuts);
