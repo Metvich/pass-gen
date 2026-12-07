@@ -1,0 +1,9 @@
+/build
+/out
+/.vscode
+/.cache
+/.zed
+/uploads
+/.clice
+/.clang-format
+/compile_commands.json
