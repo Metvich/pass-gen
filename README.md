@@ -4,7 +4,6 @@ A fast, lightweight CLI password generator written in modern C++20/23.
 
 ## Features
 
-- **Zero dynamic allocations** during password configuration and distribution (`std::array`, `std::span`, `std::ranges`).
 - **Flexible character control**: specify exact or minimum counts for special characters, digits, uppercase, and lowercase letters.
 - **Strict exclusion (`0`)**: passing `0` for a character type strictly excludes it from the generated password.
 - **Fair random distribution**: any remaining length (`Len > sum of params`) is randomly partitioned across active (non-zero) character types.
