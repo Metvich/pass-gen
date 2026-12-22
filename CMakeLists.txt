@@ -10,13 +10,10 @@ if(CMAKE_EXPORT_COMPILE_COMMANDS)
     set(LINK_FILE "${CMAKE_SOURCE_DIR}/compile_commands.json")
 
     # Создаем симлинк на этапе конфигурирования проекта
-    if(NOT EXISTS "${LINK_FILE}")
-        execute_process(
-            COMMAND
-                ${CMAKE_COMMAND} -E create_symlink "${SOURCE_FILE}"
-                "${LINK_FILE}"
-        )
-    endif()
+    execute_process(
+        COMMAND
+            ${CMAKE_COMMAND} -E create_symlink "${SOURCE_FILE}" "${LINK_FILE}"
+    )
 endif()
 
 project(PasswordGenerator)

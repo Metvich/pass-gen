@@ -68,7 +68,7 @@ void normalizePswConfig(PswConfig &cfg) {
       // Выбираем места разреза свободного места, могут быть в одном индексе
       for (size_t i = 0; i < cuts; i++)
         pos[i] = myRand(0, space);
-      std::sort(pos.begin(), pos.begin() + cuts);
+      std::ranges::sort(pos | std::ranges::views::take(cuts));
 
       // Подсчёт длин полученных интервалов
       pos[cuts] = space - pos[cuts - 1];
